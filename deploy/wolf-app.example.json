@@ -1,0 +1,25 @@
+{
+  "_comment": "La Borne as a Wolf app — POST this to /api/v1/apps/add (or write the same in config.toml). Pipelines and render_node are whatever your engine hands its other apps; copy them from GET /api/v1/apps. The HostConfig is Wildlife's Steam-grade set: a Flatpak runs under bubblewrap, which needs these. NanoCpus/Memory are one example of a seat's ceiling — set your own.",
+  "title": "RetroDECK",
+  "id": "retrodeck",
+  "support_hdr": false,
+  "icon_png_path": "https://raw.githubusercontent.com/RetroDECK/RetroDECK/main/res/icon.png",
+  "start_virtual_compositor": true,
+  "start_audio_server": true,
+  "runner": {
+    "type": "docker",
+    "name": "borne",
+    "image": "ghcr.io/tomblancdev/borne:0",
+    "mounts": [
+      "/srv/roms:/srv/roms:ro"
+    ],
+    "env": [
+      "RUN_SWAY=true",
+      "GOW_REQUIRED_DEVICES=/dev/input/* /dev/dri/* /dev/nvidia*",
+      "BORNE_ROMS=/srv/roms"
+    ],
+    "devices": [],
+    "ports": [],
+    "base_create_json": "{\"HostConfig\": {\"IpcMode\": \"host\", \"CapAdd\": [\"SYS_ADMIN\", \"SYS_NICE\", \"SYS_PTRACE\", \"NET_RAW\", \"MKNOD\", \"NET_ADMIN\"], \"SecurityOpt\": [\"seccomp=unconfined\", \"apparmor=unconfined\"], \"Ulimits\": [{\"Name\": \"nofile\", \"Hard\": 10240, \"Soft\": 10240}], \"Privileged\": false, \"DeviceCgroupRules\": [\"c 13:* rmw\", \"c 244:* rmw\"], \"NanoCpus\": 2000000000, \"Memory\": 4294967296, \"MemorySwap\": 4294967296}}"
+  }
+}

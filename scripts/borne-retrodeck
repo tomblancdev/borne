@@ -1,0 +1,38 @@
+#!/bin/bash
+# La Borne — run RetroDECK, a Flatpak, inside a seat's compositor.
+#
+# Executed BY sway (the base image appends it to sway's config), so it
+# inherits the seat's Wayland display, X11 display and audio server. Two
+# things stand between a Flatpak and this environment, and both are handled
+# here rather than in the image, because they are about the RUNTIME:
+#
+#  1. XDG_RUNTIME_DIR. The seat's is the engine's socket directory — shared
+#     with the engine, owned by whoever created it, and not something
+#     flatpak may take over (it wants to create .flatpak/ and a dbus proxy
+#     socket in there, as this user). So RetroDECK gets a private runtime
+#     directory of its own, with the compositor's socket linked into it so
+#     that `--socket=wayland` still resolves.
+#  2. bubblewrap. A seat carries capabilities and is not setuid; stock bwrap
+#     dies on that combination. The image ships Wildlife's patched build.
+set -eu
+log() { echo "$(date +"[%Y-%m-%d %H:%M:%S]") [borne] $*"; }
+
+app="${RETRODECK_FLATPAK:-net.retrodeck.retrodeck}"
+seat_runtime="${XDG_RUNTIME_DIR:-/tmp/sockets}"
+private_runtime="/tmp/borne-runtime-$(id -u)"
+mkdir -p "${private_runtime}" && chmod 700 "${private_runtime}"
+
+# the compositor's socket, reachable from the private runtime dir under the
+# same name flatpak will look for
+if [ -n "${WAYLAND_DISPLAY:-}" ]; then
+  case "${WAYLAND_DISPLAY}" in
+    /*) : ;;   # absolute: flatpak resolves it as it is
+    *)  ln -sfn "${seat_runtime}/${WAYLAND_DISPLAY}" "${private_runtime}/${WAYLAND_DISPLAY}" ;;
+  esac
+fi
+# the audio server: flatpak binds the unix socket PULSE_SERVER names, wherever it is
+export XDG_RUNTIME_DIR="${private_runtime}"
+
+log "runtime ${private_runtime} (seat's: ${seat_runtime}) · WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-} · DISPLAY=${DISPLAY:-} · PULSE_SERVER=${PULSE_SERVER:-}"
+log "bwrap: $(bwrap --version 2>&1 | head -1)"
+exec flatpak run --branch=stable "${app}" "$@"

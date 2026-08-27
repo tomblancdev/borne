@@ -2,8 +2,8 @@
 
 # La Borne
 
-**RetroDECK as a seat.** A container image for [Wolf](https://games-on-whales.github.io/wolf/)
-(games-on-whales) that carries the [RetroDECK](https://retrodeck.net/) Flatpak,
+**RetroDECK as a seat.** A container image for [Wolf](https://github.com/games-on-whales/wolf)
+(games-on-whales) that carries the [RetroDECK](https://github.com/RetroDECK/RetroDECK) Flatpak,
 so that the seat engine can open a whole retro console for a person — their
 own home, their own saves, their own settings — the moment they connect from
 Moonlight, and close it when they leave. Nothing runs until someone asks.
@@ -15,7 +15,7 @@ a person ──Moonlight──▶ wolf (the seat engine) ──▶ borne:<pin>  
                                                   └── /srv/roms/bios     ← the BIOS tree the same way
 ```
 
-It is a [Wildlife](https://games-on-whales.github.io/wildlife/)-shaped image —
+It is a [Wildlife](https://github.com/games-on-whales/gow)-shaped image —
 `FROM base-app`, sway as the compositor, the same startup contract — with
 one thing Wildlife does not ship: **a Flatpak running inside a seat.** A
 Flatpak runs under bubblewrap, and bubblewrap refuses to run when a
